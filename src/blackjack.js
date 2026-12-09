@@ -1,6 +1,18 @@
 const STARTING_BANKROLL = 100;
 const BOT_STAND_SCORE = 17;
-let bankroll = STARTING_BANKROLL;
+const BANKROLL_STORAGE_KEY = "blackjack-bankroll";
+
+function loadBankroll() {
+  const savedBankroll = localStorage.getItem(BANKROLL_STORAGE_KEY);
+  if (savedBankroll === null) return STARTING_BANKROLL;
+
+  const parsedBankroll = Number(savedBankroll);
+  return Number.isInteger(parsedBankroll) && parsedBankroll >= 0
+    ? parsedBankroll
+    : STARTING_BANKROLL;
+}
+
+let bankroll = loadBankroll();
 let bet = 0;
 let playerScore = 0;
 let botScore = 0;
@@ -13,6 +25,7 @@ const botScoreDisplay = document.querySelector("#bot-score");
 const cardDisplay = document.querySelector("#card");
 const messageDisplay = document.querySelector("#message");
 const startRoundButton = document.querySelector("#start-round");
+const allInButton = document.querySelector("#all-in");
 const hitButton = document.querySelector("#hit");
 const standButton = document.querySelector("#stand");
 const newGameButton = document.querySelector("#new-game");
@@ -25,6 +38,8 @@ function updateBankroll() {
   bankrollDisplay.textContent = `Your bankroll: $${bankroll}`;
   betInput.max = String(bankroll);
   startRoundButton.disabled = roundActive || bankroll < 1;
+  allInButton.disabled = roundActive || bankroll < 1;
+  localStorage.setItem(BANKROLL_STORAGE_KEY, String(bankroll));
 }
 
 function updateScores(revealBot = false) {
@@ -121,6 +136,9 @@ function startNewGame() {
 }
 
 startRoundButton.addEventListener("click", startRound);
+allInButton.addEventListener("click", () => {
+  betInput.value = String(bankroll);
+});
 hitButton.addEventListener("click", hit);
 standButton.addEventListener("click", stand);
 newGameButton.addEventListener("click", startNewGame);
